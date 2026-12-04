@@ -1,16 +1,20 @@
+import { Link } from 'react-router-dom';
+import ProductCard from '../components/ProductCard.jsx';
 import { mockProducts } from '../data/mockProducts.js';
 
 export default function Home() {
   return (
-    <main style={{ padding: 16 }}>
-      <h1>GameZone</h1>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
-        {mockProducts.map((p) => (
-          <div key={p.id} style={{ border: '1px solid #444', padding: 12, borderRadius: 8 }}>
-            <h3>{p.name}</h3>
-            <p>{p.category}</p>
-            <strong>{p.priceEgp.toLocaleString()} EGP</strong>
-          </div>
+    <main className="container">
+      <section className="hero">
+        <h1>Level up your setup</h1>
+        <p>Consoles, controllers, games and digital top-ups, delivered across Egypt.</p>
+        <Link to="/products" className="btn">Shop now</Link>
+      </section>
+
+      <h2 style={{ marginBottom: 16 }}>Featured</h2>
+      <div className="grid">
+        {mockProducts.slice(0, 4).map((p) => (
+          <ProductCard key={p.id} product={p} />
         ))}
       </div>
     </main>
