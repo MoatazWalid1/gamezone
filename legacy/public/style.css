@@ -1,0 +1,154 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background-color: #191922;
+    padding: 30px;
+    text-align: center;
+}
+
+header h1 {
+    color: #a855f7;
+    font-size: 36px;
+}
+
+header p {
+    color: #aaa;
+    margin-top: 10px;
+}
+
+main {
+    padding: 30px;
+}
+
+main h2 {
+    margin-bottom: 25px;
+}
+
+.games-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+}
+
+.game-card {
+    background-color: #1c1c26;
+    border-radius: 12px;
+    overflow: hidden;
+    padding-bottom: 15px;
+    transition: 0.3s;
+}
+
+.game-card:hover {
+    transform: translateY(-5px);
+}
+
+.game-card img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+}
+
+.game-card h3 {
+    padding: 12px;
+    font-size: 18px;
+}
+
+.game-card p {
+    color: #aaa;
+    padding: 5px 12px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+}
+
+footer a {
+    color: #a855f7;
+}
+
+
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    max-width: 600px;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background: #1c1c26;
+    color: white;
+    font-size: 16px;
+}
+
+.search-box button {
+    padding: 14px 25px;
+    border: none;
+    border-radius: 8px;
+    background: #a855f7;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.search-box button:hover {
+    background: #9333ea;
+}
+
+.game-details {
+    display: flex;
+    gap: 30px;
+    background-color: #1c1c26;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+.game-details img {
+    width: 350px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.details-info h2 {
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+.details-info p {
+    color: #aaa;
+    margin-bottom: 15px;
+}
+
+.details-info button {
+    background-color: #a855f7;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .game-details {
+        flex-direction: column;
+    }
+
+    .game-details img {
+        width: 100%;
+    }
+}

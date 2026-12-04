@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GameZone | Gaming Store</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+      <h1>GameZone</h1>
+      <p>Discover your next favorite game.</p>
+
+      <button onclick="showCart()">
+        🛒 Cart (<span id="cart-count">0</span>)
+      </button>
+    </header>
+
+    
+<main>
+
+    <h2>Discover Games</h2>
+
+    <div class="search-box">
+
+     <input
+        type="text"
+        id="search"
+        placeholder="Search for a game..."
+        onkeydown="if(event.key === 'Enter') searchGames()"
+     >
+
+     <button onclick="searchGames()">Search</button>
+
+     <select id="genre" onchange="filterGames()">
+        <option value="">All Genres</option>
+        <option value="action">Action</option>
+        <option value="racing">Racing</option>
+        <option value="sports">Sports</option>
+        <option value="role-playing-games-rpg">RPG</option>
+        <option value="horror">Horror</option>
+        <option value="indie">Indie</option>
+     </select>
+
+    </div>
+
+    <div id="games-container" class="games-container">
+        Loading games...
+    </div>
+
+</main>
+
+
+    <footer>
+        <a href="https://rawg.io/" target="_blank">
+            Data and game images provided by RAWG
+        </a>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
