@@ -6,6 +6,7 @@ import Products from './pages/Products.jsx';
 import ProductDetails from './pages/ProductDetails.jsx';
 import Cart from './pages/Cart.jsx';
 
+
 export default function App() {
   return (
     <>
