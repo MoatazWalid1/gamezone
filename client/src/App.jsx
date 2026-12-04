@@ -1,17 +1,18 @@
-import { Routes, Route, Link } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
+import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
+import Products from './pages/Products.jsx';
 
 export default function App() {
   return (
     <>
-      <nav style={{ padding: 16, display: 'flex', gap: 16 }}>
-        <Link to="/">GameZone</Link>
-        <Link to="/products">Products</Link>
-        <Link to="/cart">Cart</Link>
-      </nav>
+      <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/products" element={<Products />} />
       </Routes>
+      <Footer />
     </>
   );
 }
