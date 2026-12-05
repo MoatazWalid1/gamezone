@@ -18,7 +18,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'gamezone-api' });
 });
 
-app.use('/api/catalog', catalogRoutes);
+app.use('/api/v1', catalogRoutes);
 
 // Global error handler
 app.use((err, req, res, next) => {
