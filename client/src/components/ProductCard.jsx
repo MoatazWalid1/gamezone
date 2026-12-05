@@ -1,10 +1,21 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/useCart.js';
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart();
+  const [added, setAdded] = useState(false);
+
   const hasColors = Boolean(product.colors?.length);
+  const defaultColor = hasColors ? product.colors.find((c) => c.stock > 0) : null;
+  const stock = hasColors ? (defaultColor ? defaultColor.stock : 0) : product.stock;
   const image = product.colors?.[0]?.imageUrl || product.imageUrl;
+
+  function handleAdd() {
+    addItem(product, defaultColor, 1);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1500);
+  }
 
   return (
     <article className="card">
@@ -38,16 +49,14 @@ export default function ProductCard({ product }) {
 
         <div className="card-actions">
           <Link to={`/products/${product.slug}`} className="btn">View</Link>
-          {!hasColors && (
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={product.stock === 0}
-              onClick={() => addItem(product)}
-            >
-              Add
-            </button>
-          )}
+          <button
+            type="button"
+            className={added ? 'btn btn-ghost btn-added' : 'btn btn-ghost'}
+            disabled={stock === 0}
+            onClick={handleAdd}
+          >
+            {stock === 0 ? 'Sold out' : added ? '✓ Added' : 'Add'}
+          </button>
         </div>
       </div>
     </article>

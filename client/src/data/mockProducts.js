@@ -1,7 +1,7 @@
 export const mockProducts = [
-  { id: 1, name: 'PlayStation 5 Slim', slug: 'ps5-slim', category: 'Consoles', priceEgp: 28999, stock: 5, imageUrl: '' },
-  { id: 2, name: 'DualSense Controller', slug: 'dualsense', category: 'Controllers', priceEgp: 3299, stock: 12, imageUrl: '' },
-  { id: 3, name: 'Xbox Wireless Controller', slug: 'xbox-controller', category: 'Controllers', priceEgp: 2999, stock: 8, imageUrl: '' },
+  { id: 1, name: 'PlayStation 5 Slim', slug: 'ps5-slim', category: 'Consoles', priceEgp: 28999, stock: 5, imageUrl: '/products/ps5.jpg' },
+  { id: 2, name: 'DualSense Controller', slug: 'dualsense', category: 'Controllers', priceEgp: 3299, stock: 12, imageUrl: '/products/dualsense.jpg' },
+  { id: 3, name: 'Xbox Wireless Controller', slug: 'xbox-controller', category: 'Controllers', priceEgp: 2999, stock: 8, imageUrl: '/products/xbox-controller.jpg' },
   {
     id: 4,
     name: 'Razer BlackShark',          // add the exact model name here

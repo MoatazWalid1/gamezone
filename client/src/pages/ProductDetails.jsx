@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
+import { useCart } from '../context/useCart.js';
 import { mockProducts } from '../data/mockProducts.js';
 
 export default function ProductDetails() {
   const { slug } = useParams();
   const product = mockProducts.find((p) => p.slug === slug);
+  const { addItem } = useCart();
 
   const [colorIndex, setColorIndex] = useState(0);
   const [qty, setQty] = useState(1);
   const [failedSrc, setFailedSrc] = useState('');
+  const [added, setAdded] = useState(false);
 
   if (!product) {
     return (
@@ -33,6 +36,13 @@ export default function ProductDetails() {
   function chooseColor(i) {
     setColorIndex(i);
     setQty(1);
+    setAdded(false);
+  }
+
+  function handleAdd() {
+    addItem(product, color, qty);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1800);
   }
 
   return (
@@ -85,9 +95,15 @@ export default function ProductDetails() {
               <span aria-live="polite">{qty}</span>
               <button type="button" onClick={() => setQty((q) => Math.min(stock, q + 1))} aria-label="Increase quantity">+</button>
             </div>
-            <button type="button" className="btn btn-pill" disabled={stock === 0}>
-              Add to cart
+            <button
+              type="button"
+              className={added ? 'btn btn-pill btn-added' : 'btn btn-pill'}
+              disabled={stock === 0}
+              onClick={handleAdd}
+            >
+              {added ? '✓ Added' : 'Add to cart'}
             </button>
+            {added && <Link to="/cart" className="link">View cart →</Link>}
           </div>
 
           <ul className="perks">
