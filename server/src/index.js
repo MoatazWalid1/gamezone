@@ -4,6 +4,8 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 
+const catalogRoutes = require('./modules/catalog/catalog.routes');
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -16,4 +18,16 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'gamezone-api' });
 });
 
-app.listen(PORT, () => console.log(`API running on port ${PORT}`));
+app.use('/api/catalog', catalogRoutes);
+
+// Global error handler
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({ error: err.message || 'Internal Server Error' });
+});
+
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`API running on port ${PORT}`));
+}
+
+module.exports = app;
