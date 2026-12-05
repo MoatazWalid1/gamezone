@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 
 const catalogRoutes = require('./modules/catalog/catalog.routes');
+const uploadsRoutes = require('./modules/uploads/uploads.routes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -19,6 +20,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/v1', catalogRoutes);
+app.use('/api/v1/uploads', uploadsRoutes);
 
 // Global error handler
 app.use((err, req, res, next) => {
