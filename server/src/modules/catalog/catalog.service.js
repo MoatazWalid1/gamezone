@@ -3,9 +3,7 @@ const prisma = require('../../lib/prisma');
 async function getCategories() {
   return prisma.category.findMany({
     orderBy: { name: 'asc' },
-    include: {
-      _count: { select: { products: true } },
-    },
+    include: { _count: { select: { products: true } } },
   });
 }
 
@@ -15,6 +13,7 @@ async function getProducts({
   brand,
   minPrice,
   maxPrice,
+  sort = 'newest',
   page = 1,
   limit = 12,
 }) {
@@ -23,7 +22,14 @@ async function getProducts({
 
   const where = {
     isActive: true,
-    ...(category && { category: { slug: category } }),
+    ...(category && {
+      category: {
+        OR: [
+          { slug: { equals: category, mode: 'insensitive' } },
+          { name: { equals: category, mode: 'insensitive' } },
+        ],
+      },
+    }),
     ...(brand && { brand: { equals: brand, mode: 'insensitive' } }),
     ...(search && {
       OR: [
@@ -44,12 +50,17 @@ async function getProducts({
     }),
   };
 
+  let orderBy = { createdAt: 'desc' };
+  if (sort === 'name_asc') orderBy = { name: 'asc' };
+  if (sort === 'name_desc') orderBy = { name: 'desc' };
+  if (sort === 'oldest') orderBy = { createdAt: 'asc' };
+
   const [items, total] = await Promise.all([
     prisma.product.findMany({
       where,
       skip,
       take,
-      orderBy: { createdAt: 'desc' },
+      orderBy,
       include: {
         category: { select: { id: true, name: true, slug: true } },
         images: { orderBy: { sortOrder: 'asc' } },
@@ -61,6 +72,15 @@ async function getProducts({
     }),
     prisma.product.count({ where }),
   ]);
+
+  // Price sorting on variant min price
+  if (sort === 'price_asc' || sort === 'price_desc') {
+    items.sort((a, b) => {
+      const priceA = Math.min(...a.variants.map((v) => Number(v.priceEgp)), Infinity);
+      const priceB = Math.min(...b.variants.map((v) => Number(v.priceEgp)), Infinity);
+      return sort === 'price_asc' ? priceA - priceB : priceB - priceA;
+    });
+  }
 
   return {
     items,
@@ -93,7 +113,6 @@ async function getProductBySlug(slug) {
 
 async function createProduct(data) {
   const { name, slug, description, brand, fulfillmentType, categoryId, variants = [], images = [] } = data;
-
   return prisma.product.create({
     data: {
       name,
@@ -141,6 +160,51 @@ async function deleteProduct(id) {
   });
 }
 
+// Variants & Stock
+async function createVariant(productId, data) {
+  const { sku, name, priceEgp, compareAt, stock = 0 } = data;
+  return prisma.productVariant.create({
+    data: {
+      productId: Number(productId),
+      sku,
+      name,
+      priceEgp,
+      compareAt: compareAt || null,
+      inventory: { create: { quantity: Number(stock) } },
+    },
+    include: { inventory: true },
+  });
+}
+
+async function updateVariant(variantId, data) {
+  const { name, priceEgp, compareAt, isActive } = data;
+  return prisma.productVariant.update({
+    where: { id: Number(variantId) },
+    data: {
+      ...(name !== undefined && { name }),
+      ...(priceEgp !== undefined && { priceEgp }),
+      ...(compareAt !== undefined && { compareAt }),
+      ...(isActive !== undefined && { isActive }),
+    },
+    include: { inventory: true },
+  });
+}
+
+async function deleteVariant(variantId) {
+  return prisma.productVariant.update({
+    where: { id: Number(variantId) },
+    data: { isActive: false },
+  });
+}
+
+async function adjustStock(variantId, quantity) {
+  return prisma.inventory.upsert({
+    where: { variantId: Number(variantId) },
+    update: { quantity: Number(quantity) },
+    create: { variantId: Number(variantId), quantity: Number(quantity) },
+  });
+}
+
 module.exports = {
   getCategories,
   getProducts,
@@ -148,4 +212,8 @@ module.exports = {
   createProduct,
   updateProduct,
   deleteProduct,
+  createVariant,
+  updateVariant,
+  deleteVariant,
+  adjustStock,
 };

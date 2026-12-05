@@ -26,66 +26,44 @@ async function main() {
   const passwordHash = await bcrypt.hash('Password123!', 10);
 
   const usersData = [
-    {
-      email: 'admin@gamezone.eg',
-      fullName: 'GameZone Admin',
-      phone: '01000000001',
-      role: 'ADMIN',
-    },
-    {
-      email: 'staff@gamezone.eg',
-      fullName: 'GameZone Staff',
-      phone: '01000000002',
-      role: 'STAFF',
-    },
-    {
-      email: 'customer@gamezone.eg',
-      fullName: 'Omar Customer',
-      phone: '01000000003',
-      role: 'CUSTOMER',
-    },
+    { email: 'admin@gamezone.eg', fullName: 'GameZone Admin', phone: '01000000001', role: 'ADMIN' },
+    { email: 'staff@gamezone.eg', fullName: 'GameZone Staff', phone: '01000000002', role: 'STAFF' },
+    { email: 'customer@gamezone.eg', fullName: 'Omar Customer', phone: '01000000003', role: 'CUSTOMER' },
   ];
 
   for (const u of usersData) {
     const user = await prisma.user.upsert({
       where: { email: u.email },
       update: {},
-      create: {
-        email: u.email,
-        passwordHash,
-        fullName: u.fullName,
-        phone: u.phone,
-      },
+      create: { email: u.email, passwordHash, fullName: u.fullName, phone: u.phone },
     });
 
     await prisma.userRole.upsert({
-      where: {
-        userId_roleId: { userId: user.id, roleId: roles[u.role].id },
-      },
+      where: { userId_roleId: { userId: user.id, roleId: roles[u.role].id } },
       update: {},
       create: { userId: user.id, roleId: roles[u.role].id },
     });
   }
 
-  // 3. Categories (5 Main Categories)
+  // 3. Categories (Exact 5 spec categories)
   const categoriesData = [
     { name: 'Consoles', slug: 'consoles', description: 'PlayStation, Xbox, and Nintendo consoles' },
+    { name: 'Controllers', slug: 'controllers', description: 'Wireless and wired gaming controllers' },
+    { name: 'Peripherals', slug: 'peripherals', description: 'Headsets, mice, keyboards, and gaming gear' },
     { name: 'Games', slug: 'games', description: 'Physical and digital video games' },
-    { name: 'Accessories', slug: 'accessories', description: 'Controllers, headsets, and gaming gear' },
-    { name: 'Gift Cards & Top-Ups', slug: 'gift-cards', description: 'V-Bucks, Robux, PSN, Xbox, and iTunes cards' },
-    { name: 'Gaming Chairs & Desks', slug: 'chairs-desks', description: 'Ergonomic gaming furniture' },
+    { name: 'Digital', slug: 'digital', description: 'V-Bucks, Robux, PSN, Xbox, and iTunes cards' },
   ];
 
   const categories = {};
   for (const c of categoriesData) {
     categories[c.slug] = await prisma.category.upsert({
       where: { slug: c.slug },
-      update: {},
+      update: { name: c.name, description: c.description },
       create: c,
     });
   }
 
-  // 4. Products (15 Products in EGP)
+  // 4. Products (16 Products in EGP matching Frontend)
   const productsData = [
     // Consoles
     {
@@ -124,6 +102,84 @@ async function main() {
       variants: [
         { sku: 'NSW-OLED-WHT', name: 'White Joy-Con', priceEgp: 17500, compareAt: 18500, stock: 15 },
         { sku: 'NSW-OLED-NEON', name: 'Neon Blue/Red', priceEgp: 17200, compareAt: null, stock: 9 },
+      ],
+    },
+
+    // Controllers
+    {
+      name: 'DualSense Wireless Controller',
+      slug: 'dualsense-controller',
+      brand: 'Sony',
+      description: 'Haptic feedback, adaptive triggers, and built-in microphone for PS5.',
+      fulfillmentType: 'STOCK',
+      categorySlug: 'controllers',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/dualsense.jpg',
+      variants: [
+        { sku: 'DS5-WHITE', name: 'White', priceEgp: 3600, compareAt: 3900, stock: 25 },
+        { sku: 'DS5-BLACK', name: 'Midnight Black', priceEgp: 3750, compareAt: null, stock: 20 },
+      ],
+    },
+    {
+      name: 'Xbox Wireless Controller',
+      slug: 'xbox-wireless-controller',
+      brand: 'Microsoft',
+      description: 'Sculpted surfaces and refined geometry for enhanced comfort during gameplay.',
+      fulfillmentType: 'STOCK',
+      categorySlug: 'controllers',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/xbox-controller.jpg',
+      variants: [
+        { sku: 'XBC-BLACK', name: 'Carbon Black', priceEgp: 3200, compareAt: 3500, stock: 22 },
+      ],
+    },
+
+    // Peripherals
+    {
+      name: 'Razer BlackShark V2 X',
+      slug: 'razer-blackshark',
+      brand: 'Razer',
+      description: 'Lightweight esports gaming headset with TriForce 50mm drivers and HyperClear cardioid mic.',
+      fulfillmentType: 'STOCK',
+      categorySlug: 'peripherals',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/razer-blackshark.jpg',
+      variants: [
+        { sku: 'RZR-BS-BLK', name: 'Black', priceEgp: 3800, compareAt: 4100, stock: 18 },
+        { sku: 'RZR-BS-GRN', name: 'Green', priceEgp: 3800, compareAt: 4100, stock: 14 },
+      ],
+    },
+    {
+      name: 'HyperX Cloud II Gaming Headset',
+      slug: 'hyperx-cloud-ii',
+      brand: 'HyperX',
+      description: '7.1 Virtual Surround Sound with memory foam ear cushions and detachable mic.',
+      fulfillmentType: 'STOCK',
+      categorySlug: 'peripherals',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/hyperx-cloud2.jpg',
+      variants: [
+        { sku: 'HX-C2-RED', name: 'Red / Black', priceEgp: 4200, compareAt: 4600, stock: 15 },
+      ],
+    },
+    {
+      name: 'Logitech G Pro X Superlight',
+      slug: 'logitech-g-pro-x-superlight',
+      brand: 'Logitech',
+      description: 'Ultra-lightweight wireless gaming mouse weighing less than 63 grams.',
+      fulfillmentType: 'STOCK',
+      categorySlug: 'peripherals',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/g-pro-superlight.jpg',
+      variants: [
+        { sku: 'LOGI-GPX-BLK', name: 'Black', priceEgp: 6500, compareAt: 7000, stock: 10 },
+      ],
+    },
+    {
+      name: 'Cougar Armor One Gaming Chair',
+      slug: 'cougar-armor-one',
+      brand: 'Cougar',
+      description: 'High-back body-embracing ergonomic gaming chair with 180-degree reclining.',
+      fulfillmentType: 'STOCK',
+      categorySlug: 'peripherals',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/cougar-chair.jpg',
+      variants: [
+        { sku: 'CGR-ARMOR-BLK', name: 'Black / Orange', priceEgp: 11500, compareAt: 12500, stock: 6 },
       ],
     },
 
@@ -166,65 +222,14 @@ async function main() {
       ],
     },
 
-    // Accessories
-    {
-      name: 'DualSense Wireless Controller',
-      slug: 'dualsense-controller',
-      brand: 'Sony',
-      description: 'Haptic feedback, adaptive triggers, and built-in microphone for PS5.',
-      fulfillmentType: 'STOCK',
-      categorySlug: 'accessories',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/dualsense.jpg',
-      variants: [
-        { sku: 'DS5-WHITE', name: 'White', priceEgp: 3600, compareAt: 3900, stock: 25 },
-        { sku: 'DS5-BLACK', name: 'Midnight Black', priceEgp: 3750, compareAt: null, stock: 20 },
-      ],
-    },
-    {
-      name: 'Xbox Wireless Controller',
-      slug: 'xbox-wireless-controller',
-      brand: 'Microsoft',
-      description: 'Sculpted surfaces and refined geometry for enhanced comfort during gameplay.',
-      fulfillmentType: 'STOCK',
-      categorySlug: 'accessories',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/xbox-controller.jpg',
-      variants: [
-        { sku: 'XBC-BLACK', name: 'Carbon Black', priceEgp: 3200, compareAt: 3500, stock: 22 },
-      ],
-    },
-    {
-      name: 'HyperX Cloud II Gaming Headset',
-      slug: 'hyperx-cloud-ii',
-      brand: 'HyperX',
-      description: '7.1 Virtual Surround Sound with memory foam ear cushions and detachable mic.',
-      fulfillmentType: 'STOCK',
-      categorySlug: 'accessories',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/hyperx-cloud2.jpg',
-      variants: [
-        { sku: 'HX-C2-RED', name: 'Red / Black', priceEgp: 4200, compareAt: 4600, stock: 15 },
-      ],
-    },
-    {
-      name: 'Logitech G Pro X Superlight',
-      slug: 'logitech-g-pro-x-superlight',
-      brand: 'Logitech',
-      description: 'Ultra-lightweight wireless gaming mouse weighing less than 63 grams.',
-      fulfillmentType: 'STOCK',
-      categorySlug: 'accessories',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/g-pro-superlight.jpg',
-      variants: [
-        { sku: 'LOGI-GPX-BLK', name: 'Black', priceEgp: 6500, compareAt: 7000, stock: 10 },
-      ],
-    },
-
-    // Gift Cards & Top-Ups (Digital Codes)
+    // Digital
     {
       name: 'Fortnite V-Bucks Card',
       slug: 'fortnite-vbucks',
       brand: 'Epic Games',
       description: 'Instant digital delivery for Fortnite V-Bucks redeemable on all platforms.',
       fulfillmentType: 'CODE',
-      categorySlug: 'gift-cards',
+      categorySlug: 'digital',
       imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/vbucks.jpg',
       variants: [
         { sku: 'VBUCKS-1000', name: '1,000 V-Bucks', priceEgp: 450, compareAt: null, stock: 50, codes: ['VB1K-AAAA-1111', 'VB1K-BBBB-2222'] },
@@ -237,7 +242,7 @@ async function main() {
       brand: 'PlayStation',
       description: 'Add funds to your US PlayStation Network wallet instantly.',
       fulfillmentType: 'CODE',
-      categorySlug: 'gift-cards',
+      categorySlug: 'digital',
       imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/psn-card.jpg',
       variants: [
         { sku: 'PSN-US-25', name: '$25 US Store', priceEgp: 1300, compareAt: null, stock: 40, codes: ['PSN25-XXXX-1111', 'PSN25-YYYY-2222'] },
@@ -250,7 +255,7 @@ async function main() {
       brand: 'Roblox',
       description: 'Digital Robux card to upgrade your avatar and unlock in-game items.',
       fulfillmentType: 'CODE',
-      categorySlug: 'gift-cards',
+      categorySlug: 'digital',
       imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/robux.jpg',
       variants: [
         { sku: 'ROBUX-800', name: '800 Robux ($10)', priceEgp: 520, compareAt: null, stock: 45, codes: ['RBX-1111-AAAA'] },
@@ -262,24 +267,10 @@ async function main() {
       brand: 'Microsoft',
       description: 'Play hundreds of high-quality games on console, PC, and cloud.',
       fulfillmentType: 'CODE',
-      categorySlug: 'gift-cards',
+      categorySlug: 'digital',
       imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/gamepass.jpg',
       variants: [
         { sku: 'XGP-ULT-1M', name: '1 Month Subscription', priceEgp: 650, compareAt: 750, stock: 35, codes: ['XGP1M-AAAA-9999'] },
-      ],
-    },
-
-    // Chairs & Desks
-    {
-      name: 'Cougar Armor One Gaming Chair',
-      slug: 'cougar-armor-one',
-      brand: 'Cougar',
-      description: 'High-back body-embracing ergonomic gaming chair with 180-degree reclining.',
-      fulfillmentType: 'STOCK',
-      categorySlug: 'chairs-desks',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/cougar-chair.jpg',
-      variants: [
-        { sku: 'CGR-ARMOR-BLK', name: 'Black / Orange', priceEgp: 11500, compareAt: 12500, stock: 6 },
       ],
     },
   ];
@@ -287,7 +278,7 @@ async function main() {
   for (const p of productsData) {
     const product = await prisma.product.upsert({
       where: { slug: p.slug },
-      update: {},
+      update: { categoryId: categories[p.categorySlug].id },
       create: {
         name: p.name,
         slug: p.slug,
@@ -296,12 +287,7 @@ async function main() {
         fulfillmentType: p.fulfillmentType,
         categoryId: categories[p.categorySlug].id,
         images: {
-          create: {
-            url: p.imageUrl,
-            altText: p.name,
-            isPrimary: true,
-            sortOrder: 0,
-          },
+          create: { url: p.imageUrl, altText: p.name, isPrimary: true, sortOrder: 0 },
         },
       },
     });
@@ -309,7 +295,7 @@ async function main() {
     for (const v of p.variants) {
       const variant = await prisma.productVariant.upsert({
         where: { sku: v.sku },
-        update: {},
+        update: { priceEgp: v.priceEgp, compareAt: v.compareAt },
         create: {
           productId: product.id,
           sku: v.sku,
@@ -322,10 +308,7 @@ async function main() {
       await prisma.inventory.upsert({
         where: { variantId: variant.id },
         update: {},
-        create: {
-          variantId: variant.id,
-          quantity: v.stock,
-        },
+        create: { variantId: variant.id, quantity: v.stock },
       });
 
       if (v.codes) {
@@ -333,11 +316,7 @@ async function main() {
           await prisma.digitalCode.upsert({
             where: { code: codeStr },
             update: {},
-            create: {
-              variantId: variant.id,
-              code: codeStr,
-              status: 'AVAILABLE',
-            },
+            create: { variantId: variant.id, code: codeStr, status: 'AVAILABLE' },
           });
         }
       }
@@ -345,9 +324,6 @@ async function main() {
   }
 
   console.log('✅ Seed completed successfully!');
-  console.log('   Admin:    admin@gamezone.eg / Password123!');
-  console.log('   Staff:    staff@gamezone.eg / Password123!');
-  console.log('   Customer: customer@gamezone.eg / Password123!');
 }
 
 main()

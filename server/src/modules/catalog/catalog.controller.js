@@ -39,9 +39,7 @@ async function createProduct(req, res, next) {
     const product = await catalogService.createProduct(req.body);
     res.status(201).json({ data: product });
   } catch (err) {
-    if (err.code === 'P2002') {
-      return res.status(409).json({ error: 'Product slug or variant SKU already exists' });
-    }
+    if (err.code === 'P2002') return res.status(409).json({ error: 'Slug or SKU already exists' });
     next(err);
   }
 }
@@ -51,9 +49,7 @@ async function updateProduct(req, res, next) {
     const product = await catalogService.updateProduct(req.params.id, req.body);
     res.json({ data: product });
   } catch (err) {
-    if (err.code === 'P2025') {
-      return res.status(404).json({ error: 'Product not found' });
-    }
+    if (err.code === 'P2025') return res.status(404).json({ error: 'Product not found' });
     next(err);
   }
 }
@@ -63,9 +59,54 @@ async function deleteProduct(req, res, next) {
     await catalogService.deleteProduct(req.params.id);
     res.json({ message: 'Product deactivated successfully' });
   } catch (err) {
-    if (err.code === 'P2025') {
-      return res.status(404).json({ error: 'Product not found' });
+    if (err.code === 'P2025') return res.status(404).json({ error: 'Product not found' });
+    next(err);
+  }
+}
+
+async function createVariant(req, res, next) {
+  try {
+    const { sku, name, priceEgp } = req.body;
+    if (!sku || !name || priceEgp === undefined) {
+      return res.status(400).json({ error: 'sku, name, and priceEgp are required' });
     }
+    const variant = await catalogService.createVariant(req.params.id, req.body);
+    res.status(201).json({ data: variant });
+  } catch (err) {
+    if (err.code === 'P2002') return res.status(409).json({ error: 'Variant SKU already exists' });
+    next(err);
+  }
+}
+
+async function updateVariant(req, res, next) {
+  try {
+    const variant = await catalogService.updateVariant(req.params.variantId, req.body);
+    res.json({ data: variant });
+  } catch (err) {
+    if (err.code === 'P2025') return res.status(404).json({ error: 'Variant not found' });
+    next(err);
+  }
+}
+
+async function deleteVariant(req, res, next) {
+  try {
+    await catalogService.deleteVariant(req.params.variantId);
+    res.json({ message: 'Variant deactivated successfully' });
+  } catch (err) {
+    if (err.code === 'P2025') return res.status(404).json({ error: 'Variant not found' });
+    next(err);
+  }
+}
+
+async function adjustStock(req, res, next) {
+  try {
+    const { quantity } = req.body;
+    if (quantity === undefined || Number(quantity) < 0) {
+      return res.status(400).json({ error: 'Valid non-negative quantity is required' });
+    }
+    const inventory = await catalogService.adjustStock(req.params.variantId, quantity);
+    res.json({ data: inventory });
+  } catch (err) {
     next(err);
   }
 }
@@ -77,4 +118,8 @@ module.exports = {
   createProduct,
   updateProduct,
   deleteProduct,
+  createVariant,
+  updateVariant,
+  deleteVariant,
+  adjustStock,
 };
