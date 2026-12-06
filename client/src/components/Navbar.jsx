@@ -8,6 +8,7 @@ const menu = [
   { label: 'Controllers', category: 'Controllers' },
   { label: 'Peripherals', category: 'Peripherals' },
   { label: 'Gift Cards & Top-ups', category: 'Digital' },
+  { label: 'Gaming Chairs', category: 'Gaming Chairs' },
 ];
 
 export default function Navbar() {
