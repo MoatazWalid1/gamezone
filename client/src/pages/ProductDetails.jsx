@@ -10,6 +10,7 @@ export default function ProductDetails() {
   const { addItem } = useCart();
 
   const [colorIndex, setColorIndex] = useState(0);
+  const [optionIndex, setOptionIndex] = useState(0);
   const [qty, setQty] = useState(1);
   const [failedSrc, setFailedSrc] = useState('');
   const [added, setAdded] = useState(false);
@@ -25,8 +26,10 @@ export default function ProductDetails() {
   }
 
   const color = product.colors?.[colorIndex];
+  const option = product.options?.[optionIndex];
   const image = color?.imageUrl || product.imageUrl;
-  const stock = color ? color.stock : product.stock;
+  const price = option ? option.priceEgp : product.priceEgp;
+  const stock = option ? option.stock : color ? color.stock : product.stock;
   const showImage = image && failedSrc !== image;
 
   const related = mockProducts
@@ -39,8 +42,14 @@ export default function ProductDetails() {
     setAdded(false);
   }
 
+  function chooseOption(i) {
+    setOptionIndex(i);
+    setQty(1);
+    setAdded(false);
+  }
+
   function handleAdd() {
-    addItem(product, color, qty);
+    addItem(product, color, qty, option);
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
   }
@@ -55,13 +64,13 @@ export default function ProductDetails() {
         <div className="details-image">
           {showImage
             ? <img src={image} alt={`${product.name}${color ? ` in ${color.name}` : ''}`} onError={() => setFailedSrc(image)} />
-            : <span aria-hidden="true">🎧</span>}
+            : <span aria-hidden="true">🎮</span>}
         </div>
 
         <div className="details-info">
           <span className="badge-pill">{product.category}</span>
           <h1>{product.name}</h1>
-          <p className="details-price">{product.priceEgp.toLocaleString()} EGP</p>
+          <p className="details-price">{price.toLocaleString()} EGP</p>
           {product.description && <p className="muted">{product.description}</p>}
 
           {product.colors && (
@@ -79,6 +88,28 @@ export default function ProductDetails() {
                   >
                     <span className="swatch" style={{ background: c.hex }} />
                     {c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {product.options && (
+            <div className="option">
+              <p className="option-label">
+                {product.optionLabel || 'Option'}: <strong>{option.name}</strong>
+              </p>
+              <div className="color-options">
+                {product.options.map((o, i) => (
+                  <button
+                    key={o.name}
+                    type="button"
+                    className={i === optionIndex ? 'color-btn active' : 'color-btn'}
+                    onClick={() => chooseOption(i)}
+                    aria-pressed={i === optionIndex}
+                    disabled={o.stock === 0}
+                  >
+                    {o.name}
                   </button>
                 ))}
               </div>

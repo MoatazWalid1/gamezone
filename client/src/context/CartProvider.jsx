@@ -55,19 +55,20 @@ export default function CartProvider({ children }) {
       items,
       count: items.reduce((n, i) => n + i.qty, 0),
       subtotal: items.reduce((sum, i) => sum + i.qty * i.priceEgp, 0),
-      addItem(product, color = null, qty = 1) {
+      addItem(product, color = null, qty = 1, option = null) {
         dispatch({
           type: 'add',
           qty,
           item: {
-            key: color ? `${product.id}-${color.name}` : `${product.id}`,
+            key: [product.id, color?.name, option?.name].filter(Boolean).join('-'),
             id: product.id,
             slug: product.slug,
             name: product.name,
             color: color ? color.name : null,
+            option: option ? option.name : null,
             imageUrl: color?.imageUrl || product.imageUrl || '',
-            priceEgp: product.priceEgp,
-            maxStock: color ? color.stock : product.stock,
+            priceEgp: option ? option.priceEgp : product.priceEgp,
+            maxStock: option ? option.stock : color ? color.stock : product.stock,
           },
         });
       },
