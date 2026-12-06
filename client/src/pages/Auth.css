@@ -1,0 +1,22 @@
+/* Styles for the Login and Register pages, built on the variables in index.css. */
+.auth-page { display: grid; place-items: center; min-height: 60vh; }
+.auth-card {
+  width: 100%; max-width: 420px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 12px; padding: 28px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.auth-card h1 { font-size: 1.6rem; }
+.auth-field { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+.auth-field input {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px; font-size: 0.95rem;
+}
+.auth-field input:focus { outline: none; border-color: var(--accent); }
+.auth-field input[aria-invalid='true'] { border-color: #ff6b6b; }
+.auth-field-error { color: #ff6b6b; font-size: 0.8rem; }
+.auth-form-error {
+  background: rgba(255, 107, 107, 0.12); border: 1px solid #ff6b6b; color: #ffb3b3;
+  border-radius: 8px; padding: 10px 12px; font-size: 0.9rem;
+}
+.auth-card .btn { width: 100%; padding: 12px; font-weight: 700; }
+.auth-switch { text-align: center; }
