@@ -39,6 +39,7 @@ function toSafeUser(user) {
     role: getPrimaryRole(roles),
     roles,
     createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
   };
 }
 
@@ -164,4 +165,14 @@ async function getMe(userId) {
   return toSafeUser(user);
 }
 
-module.exports = { register, login, refresh, logout, getMe, REFRESH_TOKEN_TTL_MS };
+module.exports = {
+  register,
+  login,
+  refresh,
+  logout,
+  getMe,
+  REFRESH_TOKEN_TTL_MS,
+  // Shared with the users module so there is one definition of the safe user shape.
+  toSafeUser,
+  includeRoles,
+};
