@@ -6,8 +6,14 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting GameZone database seed...');
 
-  // 0. Remove replaced products if they exist from previous seeds
-  const oldSlugs = ['xbox-series-x', 'nintendo-switch-oled'];
+  // 0. Remove replaced/old-slug products if they exist from previous seeds
+  const oldSlugs = [
+    'xbox-series-x',
+    'nintendo-switch-oled',
+    'dxracer-razer-edition',
+    'game-seat-gy013',
+    'itunes-gift-card-us',
+  ];
   const oldProducts = await prisma.product.findMany({
     where: { slug: { in: oldSlugs } },
     select: { id: true },
@@ -22,6 +28,7 @@ async function main() {
     const oldVariantIds = oldVariants.map((v) => v.id);
 
     if (oldVariantIds.length > 0) {
+      await prisma.digitalCode.deleteMany({ where: { variantId: { in: oldVariantIds } } });
       await prisma.inventory.deleteMany({ where: { variantId: { in: oldVariantIds } } });
       await prisma.productVariant.deleteMany({ where: { id: { in: oldVariantIds } } });
     }
@@ -68,7 +75,7 @@ async function main() {
     });
   }
 
-  // 3. Categories (6 categories including Gaming Chairs)
+  // 3. Categories
   const categoriesData = [
     { name: 'Consoles', slug: 'consoles', description: 'PlayStation, Xbox, and Nintendo consoles' },
     { name: 'Controllers', slug: 'controllers', description: 'Wireless and wired gaming controllers' },
@@ -87,7 +94,7 @@ async function main() {
     });
   }
 
-  // 4. Products (19 Products in EGP matching Frontend)
+  // 4. Products (matching Frontend slugs & real Cloudinary URLs)
   const productsData = [
     // Consoles
     {
@@ -97,7 +104,9 @@ async function main() {
       description: 'PlayStation 5 Slim Console 1TB SSD with DualSense Wireless Controller.',
       fulfillmentType: 'STOCK',
       categorySlug: 'consoles',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/ps5-slim.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650838/gamezone/products/ps5.jpg',
+      ],
       variants: [
         { sku: 'PS5-SLIM-DISC', name: 'Disc Edition 1TB', priceEgp: 28500, compareAt: 30000, stock: 12 },
         { sku: 'PS5-SLIM-DIG', name: 'Digital Edition 1TB', priceEgp: 24500, compareAt: 26000, stock: 8 },
@@ -110,7 +119,9 @@ async function main() {
       description: 'Next-gen performance in the smallest Xbox ever. All-digital 512GB SSD.',
       fulfillmentType: 'STOCK',
       categorySlug: 'consoles',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/xbox-series-s.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650844/gamezone/products/xbox-series-s.jpg',
+      ],
       variants: [
         { sku: 'XBOX-SS-512', name: '512GB Robot White', priceEgp: 16500, compareAt: 17500, stock: 14 },
         { sku: 'XBOX-SS-1TB', name: '1TB Carbon Black', priceEgp: 19500, compareAt: null, stock: 8 },
@@ -123,7 +134,9 @@ async function main() {
       description: 'Play at home or on the go with the Nintendo Switch console and Joy-Con controllers.',
       fulfillmentType: 'STOCK',
       categorySlug: 'consoles',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/nintendo-switch.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650837/gamezone/products/nintendo-switch.jpg',
+      ],
       variants: [
         { sku: 'NSW-V2-NEON', name: 'Neon Blue/Red 32GB', priceEgp: 14200, compareAt: 15000, stock: 12 },
         { sku: 'NSW-V2-GRAY', name: 'Gray 32GB', priceEgp: 14200, compareAt: null, stock: 10 },
@@ -138,7 +151,9 @@ async function main() {
       description: 'Haptic feedback, adaptive triggers, and built-in microphone for PS5.',
       fulfillmentType: 'STOCK',
       categorySlug: 'controllers',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/dualsense.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650829/gamezone/products/dualsense.jpg',
+      ],
       variants: [
         { sku: 'DS5-WHITE', name: 'White', priceEgp: 3600, compareAt: 3900, stock: 25 },
         { sku: 'DS5-BLACK', name: 'Midnight Black', priceEgp: 3750, compareAt: null, stock: 20 },
@@ -151,7 +166,9 @@ async function main() {
       description: 'Sculpted surfaces and refined geometry for enhanced comfort during gameplay.',
       fulfillmentType: 'STOCK',
       categorySlug: 'controllers',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/xbox-controller.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650843/gamezone/products/xbox-controller.jpg',
+      ],
       variants: [
         { sku: 'XBC-BLACK', name: 'Carbon Black', priceEgp: 3200, compareAt: 3500, stock: 22 },
       ],
@@ -165,7 +182,10 @@ async function main() {
       description: 'Lightweight esports gaming headset with TriForce 50mm drivers and HyperClear cardioid mic.',
       fulfillmentType: 'STOCK',
       categorySlug: 'peripherals',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/razer-blackshark.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650825/gamezone/products/blackshark-black.jpg',
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650827/gamezone/products/blackshark-green.jpg',
+      ],
       variants: [
         { sku: 'RZR-BS-BLK', name: 'Black', priceEgp: 3800, compareAt: 4100, stock: 18 },
         { sku: 'RZR-BS-GRN', name: 'Green', priceEgp: 3800, compareAt: 4100, stock: 14 },
@@ -178,7 +198,9 @@ async function main() {
       description: '7.1 Virtual Surround Sound with memory foam ear cushions and detachable mic.',
       fulfillmentType: 'STOCK',
       categorySlug: 'peripherals',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/hyperx-cloud2.jpg',
+      images: [
+        'https://res.cloudinary.com/demo/image/upload/v1/gamezone/hyperx-cloud2.jpg',
+      ],
       variants: [
         { sku: 'HX-C2-RED', name: 'Red / Black', priceEgp: 4200, compareAt: 4600, stock: 15 },
       ],
@@ -190,7 +212,9 @@ async function main() {
       description: 'Ultra-lightweight wireless gaming mouse weighing less than 63 grams.',
       fulfillmentType: 'STOCK',
       categorySlug: 'peripherals',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/g-pro-superlight.jpg',
+      images: [
+        'https://res.cloudinary.com/demo/image/upload/v1/gamezone/g-pro-superlight.jpg',
+      ],
       variants: [
         { sku: 'LOGI-GPX-BLK', name: 'Black', priceEgp: 6500, compareAt: 7000, stock: 10 },
       ],
@@ -204,31 +228,37 @@ async function main() {
       description: 'High-back body-embracing ergonomic gaming chair with 180-degree reclining.',
       fulfillmentType: 'STOCK',
       categorySlug: 'gaming-chairs',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/cougar-chair.jpg',
+      images: [
+        'https://res.cloudinary.com/demo/image/upload/v1/gamezone/cougar-chair.jpg',
+      ],
       variants: [
         { sku: 'CGR-ARMOR-BLK', name: 'Black / Orange', priceEgp: 11500, compareAt: 12500, stock: 6 },
       ],
     },
     {
       name: 'DXRacer Gaming Chair RAZER Special Edition',
-      slug: 'dxracer-razer-edition',
+      slug: 'dxracer-razer-special-edition',
       brand: 'DXRacer',
       description: 'Official Razer Special Edition ergonomic racing-style gaming chair with lumbar support.',
       fulfillmentType: 'STOCK',
       categorySlug: 'gaming-chairs',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/dxracer-razer.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650831/gamezone/products/dxracer-razer.jpg',
+      ],
       variants: [
         { sku: 'DXR-RZR-BLKGRN', name: 'Black / Razer Green', priceEgp: 15500, compareAt: 16800, stock: 5 },
       ],
     },
     {
       name: 'Game Seat GY013',
-      slug: 'game-seat-gy013',
+      slug: 'game-seat-gy013-black',
       brand: 'Game Seat',
       description: 'Comfortable high-back gaming seat with adjustable armrests and tilt mechanism.',
       fulfillmentType: 'STOCK',
       categorySlug: 'gaming-chairs',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/game-seat-gy013.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650835/gamezone/products/gy013-chair.jpg',
+      ],
       variants: [
         { sku: 'GS-GY013-BLK', name: 'Black / Red', priceEgp: 7900, compareAt: 8500, stock: 10 },
       ],
@@ -242,7 +272,9 @@ async function main() {
       description: 'Experience the next level of football realism with 5v5 Rush and FC IQ.',
       fulfillmentType: 'STOCK',
       categorySlug: 'games',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/fc25.jpg',
+      images: [
+        'https://res.cloudinary.com/demo/image/upload/v1/gamezone/fc25.jpg',
+      ],
       variants: [
         { sku: 'FC25-PS5', name: 'PS5 Standard Edition', priceEgp: 3200, compareAt: 3500, stock: 30 },
         { sku: 'FC25-XBOX', name: 'Xbox Series X Edition', priceEgp: 3100, compareAt: null, stock: 20 },
@@ -255,7 +287,9 @@ async function main() {
       description: 'Swing, jump, and utilize the new Web Wings to travel across Marvel New York.',
       fulfillmentType: 'STOCK',
       categorySlug: 'games',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/spiderman2.jpg',
+      images: [
+        'https://res.cloudinary.com/demo/image/upload/v1/gamezone/spiderman2.jpg',
+      ],
       variants: [
         { sku: 'SM2-PS5-STD', name: 'PS5 Standard Edition', priceEgp: 2900, compareAt: 3400, stock: 18 },
       ],
@@ -267,7 +301,9 @@ async function main() {
       description: 'Shake the earth. Break the heavens. Make yours the destructive power of the strongest fighters.',
       fulfillmentType: 'STOCK',
       categorySlug: 'games',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/db-sparking-zero.jpg',
+      images: [
+        'https://res.cloudinary.com/demo/image/upload/v1/gamezone/db-sparking-zero.jpg',
+      ],
       variants: [
         { sku: 'DBSZ-PS5', name: 'PS5 Standard Edition', priceEgp: 3300, compareAt: null, stock: 14 },
       ],
@@ -281,7 +317,9 @@ async function main() {
       description: 'Instant digital delivery for Fortnite V-Bucks redeemable on all platforms.',
       fulfillmentType: 'CODE',
       categorySlug: 'digital',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/vbucks.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650842/gamezone/products/vbucks.jpg',
+      ],
       variants: [
         { sku: 'VBUCKS-1000', name: '1,000 V-Bucks', priceEgp: 450, compareAt: null, stock: 50, codes: ['VB1K-AAAA-1111', 'VB1K-BBBB-2222'] },
         { sku: 'VBUCKS-2800', name: '2,800 V-Bucks', priceEgp: 1150, compareAt: 1250, stock: 30, codes: ['VB28-CCCC-3333'] },
@@ -294,7 +332,9 @@ async function main() {
       description: 'Add funds to your US PlayStation Network wallet instantly.',
       fulfillmentType: 'CODE',
       categorySlug: 'digital',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/psn-card.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650840/gamezone/products/psn.jpg',
+      ],
       variants: [
         { sku: 'PSN-US-10', name: '$10 US Store', priceEgp: 540, compareAt: null, stock: 50, codes: ['PSN10-AAAA-1111', 'PSN10-BBBB-2222'] },
         { sku: 'PSN-US-25', name: '$25 US Store', priceEgp: 1300, compareAt: null, stock: 40, codes: ['PSN25-XXXX-1111', 'PSN25-YYYY-2222'] },
@@ -304,15 +344,17 @@ async function main() {
     },
     {
       name: 'iTunes Gift Card (US)',
-      slug: 'itunes-gift-card-us',
+      slug: 'itunes-gift-card-25',
       brand: 'Apple',
       description: 'Redeemable on the US App Store, iTunes Store, Apple Music, and iCloud.',
       fulfillmentType: 'CODE',
       categorySlug: 'digital',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/itunes-card.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650836/gamezone/products/itunes.jpg',
+      ],
       variants: [
-        { sku: 'ITUNES-US-10', name: '$10 US Card', priceEgp: 550, compareAt: null, stock: 40, codes: ['ITN10-AAAA-1111'] },
         { sku: 'ITUNES-US-25', name: '$25 US Card', priceEgp: 1320, compareAt: null, stock: 30, codes: ['ITN25-BBBB-2222'] },
+        { sku: 'ITUNES-US-10', name: '$10 US Card', priceEgp: 550, compareAt: null, stock: 40, codes: ['ITN10-AAAA-1111'] },
         { sku: 'ITUNES-US-50', name: '$50 US Card', priceEgp: 2600, compareAt: null, stock: 20, codes: ['ITN50-CCCC-3333'] },
       ],
     },
@@ -323,7 +365,9 @@ async function main() {
       description: 'Digital Robux card to upgrade your avatar and unlock in-game items.',
       fulfillmentType: 'CODE',
       categorySlug: 'digital',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/robux.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650841/gamezone/products/robux.jpg',
+      ],
       variants: [
         { sku: 'ROBUX-800', name: '800 Robux ($10)', priceEgp: 520, compareAt: null, stock: 45, codes: ['RBX-1111-AAAA'] },
       ],
@@ -335,7 +379,9 @@ async function main() {
       description: 'Play hundreds of high-quality games on console, PC, and cloud.',
       fulfillmentType: 'CODE',
       categorySlug: 'digital',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/gamepass.jpg',
+      images: [
+        'https://res.cloudinary.com/poylhf6e/image/upload/v1796650833/gamezone/products/game-pass.jpg',
+      ],
       variants: [
         { sku: 'XGP-ULT-1M', name: '1 Month Subscription', priceEgp: 650, compareAt: 750, stock: 35, codes: ['XGP1M-AAAA-9999'] },
       ],
@@ -353,10 +399,19 @@ async function main() {
         description: p.description,
         fulfillmentType: p.fulfillmentType,
         categoryId: categories[p.categorySlug].id,
-        images: {
-          create: { url: p.imageUrl, altText: p.name, isPrimary: true, sortOrder: 0 },
-        },
       },
+    });
+
+    // Replace product images so real Cloudinary URLs overwrite any old demo URLs
+    await prisma.productImage.deleteMany({ where: { productId: product.id } });
+    await prisma.productImage.createMany({
+      data: p.images.map((url, idx) => ({
+        productId: product.id,
+        url,
+        altText: p.name,
+        isPrimary: idx === 0,
+        sortOrder: idx,
+      })),
     });
 
     for (const v of p.variants) {
