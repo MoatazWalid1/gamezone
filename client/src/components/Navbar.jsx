@@ -1,4 +1,5 @@
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../context/useAuth.js';
 import { useCart } from '../context/useCart.js';
 
 const menu = [
@@ -16,6 +17,7 @@ export default function Navbar() {
   const location = useLocation();
   const [params] = useSearchParams();
   const { count } = useCart();
+  const { user, loading, logout } = useAuth();
 
   const onProducts = location.pathname === '/products';
   const term = params.get('search') || '';
@@ -54,7 +56,17 @@ export default function Navbar() {
         </form>
 
         <nav className="nav-actions">
-          <NavLink to="/login">Sign in</NavLink>
+          {!loading && (user ? (
+            <>
+              <span className="user-name">Hi, {user.fullName}</span>
+              <button type="button" className="link-btn" onClick={logout}>Logout</button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login">Sign in</NavLink>
+              <NavLink to="/register">Register</NavLink>
+            </>
+          ))}
           <NavLink to="/cart" className="cart-btn">
             🛒 Cart
             {count > 0 && <span className="cart-count">{count}</span>}
