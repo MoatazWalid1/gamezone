@@ -35,8 +35,7 @@ export default function Cart() {
 
               <div className="cart-info">
                 <Link to={`/products/${item.slug}`} className="cart-name">{item.name}</Link>
-                {item.color && <span className="muted">Color: {item.color}</span>}
-                {item.option && <span className="muted">Amount: {item.option}</span>} {/* NEW LINE */}
+                {item.variantName && <span className="muted">{item.variantName}</span>}
                 <span className="muted">{item.priceEgp.toLocaleString()} EGP each</span>
               </div>
 

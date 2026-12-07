@@ -7,19 +7,14 @@ export default function ProductCard({ product }) {
   const [added, setAdded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
-  const hasColors = Boolean(product.colors?.length);
-  const hasOptions = Boolean(product.options?.length);
-  const defaultColor = hasColors ? product.colors.find((c) => c.stock > 0) : null;
-  const stock = hasColors ? (defaultColor ? defaultColor.stock : 0) : product.stock;
-  const image = product.colors?.[0]?.imageUrl || product.imageUrl;
-  const showPhoto = Boolean(image) && !imgFailed;
-
-  const price = hasOptions
-    ? Math.min(...product.options.map((o) => o.priceEgp))
-    : product.priceEgp;
+  const single = product.variants.length === 1 ? product.variants[0] : null;
+  const soldOut = product.stock === 0;
+  const showPhoto = Boolean(product.imageUrl) && !imgFailed;
+  const hasRange = product.minPrice !== product.maxPrice;
+  const oldPrice = single && single.compareAt > single.priceEgp ? single.compareAt : null;
 
   function handleAdd() {
-    addItem(product, defaultColor, 1);
+    addItem(product, single, 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
   }
@@ -34,7 +29,7 @@ export default function ProductCard({ product }) {
         <span className="card-fallback" aria-hidden="true">🎮</span>
         {showPhoto && (
           <img
-            src={image}
+            src={product.imageUrl}
             alt={product.name}
             loading="lazy"
             onError={() => setImgFailed(true)}
@@ -45,30 +40,26 @@ export default function ProductCard({ product }) {
       <div className="card-body">
         <span className="badge">{product.category}</span>
         <h3>{product.name}</h3>
-        {hasColors && (
-          <div className="swatches" aria-label="Available colors">
-            {product.colors.map((c) => (
-              <span key={c.name} className="swatch" title={c.name} style={{ background: c.hex }} />
-            ))}
-          </div>
-        )}
         <p className="price">
-          {hasOptions ? 'From ' : ''}{price.toLocaleString()} EGP
+          {hasRange ? 'From ' : ''}{product.minPrice.toLocaleString()} EGP
+          {oldPrice && <span className="old-price">{oldPrice.toLocaleString()}</span>}
         </p>
 
         <div className="card-actions">
           <Link to={`/products/${product.slug}`} className="btn">View</Link>
-          {hasOptions ? (
-            <Link to={`/products/${product.slug}`} className="btn btn-ghost">Choose</Link>
-          ) : (
+          {single ? (
             <button
               type="button"
               className={added ? 'btn btn-ghost btn-added' : 'btn btn-ghost'}
-              disabled={stock === 0}
+              disabled={soldOut}
               onClick={handleAdd}
             >
-              {stock === 0 ? 'Sold out' : added ? '✓ Added' : 'Add'}
+              {soldOut ? 'Sold out' : added ? '✓ Added' : 'Add'}
             </button>
+          ) : (
+            <Link to={`/products/${product.slug}`} className="btn btn-ghost">
+              {soldOut ? 'Sold out' : 'Choose'}
+            </Link>
           )}
         </div>
       </div>

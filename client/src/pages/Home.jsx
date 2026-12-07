@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useProducts } from '../api/useProducts.js';
 import HeroSlider from '../components/HeroSlider.jsx';
 import ProductCard from '../components/ProductCard.jsx';
-import { mockProducts } from '../data/mockProducts.js';
 import { platforms, featuredArrival, smallArrivals, comingSoon, giftBrands } from '../data/homeData.js';
 
 function BrowseProducts() {
+  const { products, loading, error } = useProducts();
   const [category, setCategory] = useState('All');
-  const categories = ['All', ...new Set(mockProducts.map((p) => p.category))];
-  const visible = category === 'All'
-    ? mockProducts
-    : mockProducts.filter((p) => p.category === category);
+
+  const categories = ['All', ...new Set(products.map((p) => p.category))];
+  const visible = (category === 'All' ? products : products.filter((p) => p.category === category)).slice(0, 8);
 
   return (
     <section className="section" id="browse">
@@ -34,9 +34,13 @@ function BrowseProducts() {
         ))}
       </div>
 
-      <div className="grid">
-        {visible.map((p) => <ProductCard key={p.id} product={p} />)}
-      </div>
+      {loading && <p className="muted">Loading products...</p>}
+      {error && <p>Couldn't load products. {error.message}</p>}
+      {!loading && !error && (
+        <div className="grid">
+          {visible.map((p) => <ProductCard key={p.id} product={p} />)}
+        </div>
+      )}
     </section>
   );
 }
