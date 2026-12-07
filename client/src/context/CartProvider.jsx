@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer } from 'react';
 import { CartContext } from './cartContext.js';
 
-const STORAGE_KEY = 'gamezone-cart';
+const STORAGE_KEY = 'gamezone-cart-v2';
 
 function loadCart() {
   try {
@@ -55,20 +55,20 @@ export default function CartProvider({ children }) {
       items,
       count: items.reduce((n, i) => n + i.qty, 0),
       subtotal: items.reduce((sum, i) => sum + i.qty * i.priceEgp, 0),
-      addItem(product, color = null, qty = 1, option = null) {
+      addItem(product, variant, qty = 1) {
         dispatch({
           type: 'add',
           qty,
           item: {
-            key: [product.id, color?.name, option?.name].filter(Boolean).join('-'),
-            id: product.id,
+            key: `v${variant.id}`,
+            productId: product.id,
+            variantId: variant.id,
             slug: product.slug,
             name: product.name,
-            color: color ? color.name : null,
-            option: option ? option.name : null,
-            imageUrl: color?.imageUrl || product.imageUrl || '',
-            priceEgp: option ? option.priceEgp : product.priceEgp,
-            maxStock: option ? option.stock : color ? color.stock : product.stock,
+            variantName: product.variants.length > 1 ? variant.name : null,
+            imageUrl: variant.imageUrl || product.imageUrl || '',
+            priceEgp: variant.priceEgp,
+            maxStock: variant.stock,
           },
         });
       },
