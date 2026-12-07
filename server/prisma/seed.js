@@ -6,6 +6,29 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting GameZone database seed...');
 
+  // 0. Remove replaced products if they exist from previous seeds
+  const oldSlugs = ['xbox-series-x', 'nintendo-switch-oled'];
+  const oldProducts = await prisma.product.findMany({
+    where: { slug: { in: oldSlugs } },
+    select: { id: true },
+  });
+  const oldProductIds = oldProducts.map((p) => p.id);
+
+  if (oldProductIds.length > 0) {
+    const oldVariants = await prisma.productVariant.findMany({
+      where: { productId: { in: oldProductIds } },
+      select: { id: true },
+    });
+    const oldVariantIds = oldVariants.map((v) => v.id);
+
+    if (oldVariantIds.length > 0) {
+      await prisma.inventory.deleteMany({ where: { variantId: { in: oldVariantIds } } });
+      await prisma.productVariant.deleteMany({ where: { id: { in: oldVariantIds } } });
+    }
+    await prisma.productImage.deleteMany({ where: { productId: { in: oldProductIds } } });
+    await prisma.product.deleteMany({ where: { id: { in: oldProductIds } } });
+  }
+
   // 1. Roles
   const roleNames = [
     { name: 'ADMIN', description: 'Full system access' },
@@ -45,11 +68,12 @@ async function main() {
     });
   }
 
-  // 3. Categories (Exact 5 spec categories)
+  // 3. Categories (6 categories including Gaming Chairs)
   const categoriesData = [
     { name: 'Consoles', slug: 'consoles', description: 'PlayStation, Xbox, and Nintendo consoles' },
     { name: 'Controllers', slug: 'controllers', description: 'Wireless and wired gaming controllers' },
     { name: 'Peripherals', slug: 'peripherals', description: 'Headsets, mice, keyboards, and gaming gear' },
+    { name: 'Gaming Chairs', slug: 'gaming-chairs', description: 'Ergonomic gaming chairs and seats' },
     { name: 'Games', slug: 'games', description: 'Physical and digital video games' },
     { name: 'Digital', slug: 'digital', description: 'V-Bucks, Robux, PSN, Xbox, and iTunes cards' },
   ];
@@ -63,7 +87,7 @@ async function main() {
     });
   }
 
-  // 4. Products (16 Products in EGP matching Frontend)
+  // 4. Products (19 Products in EGP matching Frontend)
   const productsData = [
     // Consoles
     {
@@ -80,28 +104,29 @@ async function main() {
       ],
     },
     {
-      name: 'Xbox Series X',
-      slug: 'xbox-series-x',
+      name: 'Xbox Series S',
+      slug: 'xbox-series-s',
       brand: 'Microsoft',
-      description: 'The fastest, most powerful Xbox ever. 1TB Custom SSD, True 4K Gaming.',
+      description: 'Next-gen performance in the smallest Xbox ever. All-digital 512GB SSD.',
       fulfillmentType: 'STOCK',
       categorySlug: 'consoles',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/xbox-series-x.jpg',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/xbox-series-s.jpg',
       variants: [
-        { sku: 'XBOX-SX-1TB', name: '1TB Carbon Black', priceEgp: 27000, compareAt: 28500, stock: 10 },
+        { sku: 'XBOX-SS-512', name: '512GB Robot White', priceEgp: 16500, compareAt: 17500, stock: 14 },
+        { sku: 'XBOX-SS-1TB', name: '1TB Carbon Black', priceEgp: 19500, compareAt: null, stock: 8 },
       ],
     },
     {
-      name: 'Nintendo Switch OLED',
-      slug: 'nintendo-switch-oled',
+      name: 'Nintendo Switch',
+      slug: 'nintendo-switch',
       brand: 'Nintendo',
-      description: '7-inch OLED screen, wide adjustable stand, 64GB internal storage.',
+      description: 'Play at home or on the go with the Nintendo Switch console and Joy-Con controllers.',
       fulfillmentType: 'STOCK',
       categorySlug: 'consoles',
-      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/switch-oled.jpg',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/nintendo-switch.jpg',
       variants: [
-        { sku: 'NSW-OLED-WHT', name: 'White Joy-Con', priceEgp: 17500, compareAt: 18500, stock: 15 },
-        { sku: 'NSW-OLED-NEON', name: 'Neon Blue/Red', priceEgp: 17200, compareAt: null, stock: 9 },
+        { sku: 'NSW-V2-NEON', name: 'Neon Blue/Red 32GB', priceEgp: 14200, compareAt: 15000, stock: 12 },
+        { sku: 'NSW-V2-GRAY', name: 'Gray 32GB', priceEgp: 14200, compareAt: null, stock: 10 },
       ],
     },
 
@@ -170,16 +195,42 @@ async function main() {
         { sku: 'LOGI-GPX-BLK', name: 'Black', priceEgp: 6500, compareAt: 7000, stock: 10 },
       ],
     },
+
+    // Gaming Chairs
     {
       name: 'Cougar Armor One Gaming Chair',
       slug: 'cougar-armor-one',
       brand: 'Cougar',
       description: 'High-back body-embracing ergonomic gaming chair with 180-degree reclining.',
       fulfillmentType: 'STOCK',
-      categorySlug: 'peripherals',
+      categorySlug: 'gaming-chairs',
       imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/cougar-chair.jpg',
       variants: [
         { sku: 'CGR-ARMOR-BLK', name: 'Black / Orange', priceEgp: 11500, compareAt: 12500, stock: 6 },
+      ],
+    },
+    {
+      name: 'DXRacer Gaming Chair RAZER Special Edition',
+      slug: 'dxracer-razer-edition',
+      brand: 'DXRacer',
+      description: 'Official Razer Special Edition ergonomic racing-style gaming chair with lumbar support.',
+      fulfillmentType: 'STOCK',
+      categorySlug: 'gaming-chairs',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/dxracer-razer.jpg',
+      variants: [
+        { sku: 'DXR-RZR-BLKGRN', name: 'Black / Razer Green', priceEgp: 15500, compareAt: 16800, stock: 5 },
+      ],
+    },
+    {
+      name: 'Game Seat GY013',
+      slug: 'game-seat-gy013',
+      brand: 'Game Seat',
+      description: 'Comfortable high-back gaming seat with adjustable armrests and tilt mechanism.',
+      fulfillmentType: 'STOCK',
+      categorySlug: 'gaming-chairs',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/game-seat-gy013.jpg',
+      variants: [
+        { sku: 'GS-GY013-BLK', name: 'Black / Red', priceEgp: 7900, compareAt: 8500, stock: 10 },
       ],
     },
 
@@ -245,8 +296,24 @@ async function main() {
       categorySlug: 'digital',
       imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/psn-card.jpg',
       variants: [
+        { sku: 'PSN-US-10', name: '$10 US Store', priceEgp: 540, compareAt: null, stock: 50, codes: ['PSN10-AAAA-1111', 'PSN10-BBBB-2222'] },
         { sku: 'PSN-US-25', name: '$25 US Store', priceEgp: 1300, compareAt: null, stock: 40, codes: ['PSN25-XXXX-1111', 'PSN25-YYYY-2222'] },
         { sku: 'PSN-US-50', name: '$50 US Store', priceEgp: 2550, compareAt: null, stock: 25, codes: ['PSN50-ZZZZ-3333'] },
+        { sku: 'PSN-US-100', name: '$100 US Store', priceEgp: 5000, compareAt: 5200, stock: 15, codes: ['PSN100-CCCC-4444'] },
+      ],
+    },
+    {
+      name: 'iTunes Gift Card (US)',
+      slug: 'itunes-gift-card-us',
+      brand: 'Apple',
+      description: 'Redeemable on the US App Store, iTunes Store, Apple Music, and iCloud.',
+      fulfillmentType: 'CODE',
+      categorySlug: 'digital',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/gamezone/itunes-card.jpg',
+      variants: [
+        { sku: 'ITUNES-US-10', name: '$10 US Card', priceEgp: 550, compareAt: null, stock: 40, codes: ['ITN10-AAAA-1111'] },
+        { sku: 'ITUNES-US-25', name: '$25 US Card', priceEgp: 1320, compareAt: null, stock: 30, codes: ['ITN25-BBBB-2222'] },
+        { sku: 'ITUNES-US-50', name: '$50 US Card', priceEgp: 2600, compareAt: null, stock: 20, codes: ['ITN50-CCCC-3333'] },
       ],
     },
     {
