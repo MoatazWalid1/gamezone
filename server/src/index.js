@@ -10,6 +10,7 @@ const catalogRoutes = require('./modules/catalog/catalog.routes');
 const uploadsRoutes = require('./modules/uploads/uploads.routes');
 const authRoutes = require('./modules/auth/auth.routes');
 const { usersRouter, addressesRouter } = require('./modules/users/users.routes');
+const ordersRoutes = require('./modules/orders/orders.routes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -32,6 +33,7 @@ app.use('/api/v1/uploads', uploadsRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', usersRouter);
 app.use('/api/v1/addresses', addressesRouter);
+app.use('/api/v1/orders', ordersRoutes);
 
 // 404 for unmatched routes, then the central error handler (keep these last)
 app.use(notFound);
