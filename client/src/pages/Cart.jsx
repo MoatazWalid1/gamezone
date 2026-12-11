@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/useCart.js';
 
-const FREE_SHIPPING_OVER = 2000; // EGP, matches the top bar message
-const SHIPPING_FEE = 60;         // EGP, sample value: change it
+const FREE_SHIPPING_OVER = 2000; // EGP, free only when the subtotal is ABOVE this (same as the backend)
+const SHIPPING_FEE = 60;         // EGP, same as the backend
 
 export default function Cart() {
   const { items, subtotal, setQty, removeItem, clear } = useCart();
-  const shipping = items.length === 0 || subtotal >= FREE_SHIPPING_OVER ? 0 : SHIPPING_FEE;
+  const shipping = items.length === 0 || subtotal > FREE_SHIPPING_OVER ? 0 : SHIPPING_FEE;
   const total = subtotal + shipping;
 
   if (items.length === 0) {
@@ -60,7 +60,7 @@ export default function Cart() {
             <span>{shipping === 0 ? 'Free' : `${shipping.toLocaleString()} EGP`}</span>
           </div>
           {shipping > 0 && (
-            <p className="muted">Add {(FREE_SHIPPING_OVER - subtotal).toLocaleString()} EGP more for free delivery.</p>
+            <p className="muted">Add {(FREE_SHIPPING_OVER - subtotal + 1).toLocaleString()} EGP more for free delivery.</p>
           )}
           <div className="sum-row total"><span>Total</span><span>{total.toLocaleString()} EGP</span></div>
           <button type="button" className="btn btn-pill" disabled>Checkout (next step)</button>
