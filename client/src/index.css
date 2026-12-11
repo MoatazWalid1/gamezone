@@ -356,3 +356,20 @@ a { color: inherit; text-decoration: none; }
 .field input { padding: 10px; border-radius: 8px; border: 1px solid var(--border, #2a2a35); background: transparent; color: inherit; font: inherit; }
 .field input[aria-invalid="true"] { border-color: #e5484d; }
 .field-error, .form-error { color: #e5484d; min-height: 1em; }/* deploy */
+
+/* Admin */
+.admin-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.admin-table th, .admin-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border, #2a2a35); }
+.admin-table th { color: var(--muted); font-weight: 500; }
+.pager { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+
+/* Orders */
+.order-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.order-card:hover { border-color: var(--accent); }
+.status { padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; text-transform: capitalize; background: #2a2a35; }
+.status-pending { background: #3d3512; color: #f5d90a; }
+.status-processing, .status-confirmed { background: #12293d; color: #5eb0ff; }
+.status-shipped { background: #2a1f4d; color: #b6a4ff; }
+.status-delivered { background: #123d24; color: #5fd38d; }
+.status-cancelled, .status-expired { background: #3d1212; color: #ff6b6b; }
+.code-box { display: block; padding: 8px 12px; border-radius: 8px; background: #12151c; word-break: break-all; }

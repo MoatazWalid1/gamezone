@@ -10,6 +10,8 @@ import Register from './pages/Register.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Checkout from './pages/Checkout.jsx';
 import OrderSuccess from './pages/OrderSuccess.jsx';
+import AdminOrders from './pages/admin/AdminOrders.jsx';
+import AdminOrderDetail from './pages/admin/AdminOrderDetail.jsx';
 
 export default function App() {
   return (
@@ -24,6 +26,9 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
         <Route path="/order-success" element={<ProtectedRoute><OrderSuccess /></ProtectedRoute>} />
+        <Route path="/admin" element={<ProtectedRoute roles={['ADMIN', 'STAFF']}><AdminOrders /></ProtectedRoute>} />
+        <Route path="/admin/orders" element={<ProtectedRoute roles={['ADMIN', 'STAFF']}><AdminOrders /></ProtectedRoute>} />
+        <Route path="/admin/orders/:id" element={<ProtectedRoute roles={['ADMIN', 'STAFF']}><AdminOrderDetail /></ProtectedRoute>} />
       </Routes>
       <Footer />
     </>
