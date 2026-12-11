@@ -63,7 +63,7 @@ export default function Cart() {
             <p className="muted">Add {(FREE_SHIPPING_OVER - subtotal + 1).toLocaleString()} EGP more for free delivery.</p>
           )}
           <div className="sum-row total"><span>Total</span><span>{total.toLocaleString()} EGP</span></div>
-          <button type="button" className="btn btn-pill" disabled>Checkout (next step)</button>
+          <Link to="/checkout" className="btn btn-pill">Checkout</Link>
           <button type="button" className="btn btn-ghost" onClick={clear}>Clear cart</button>
         </aside>
       </div>
