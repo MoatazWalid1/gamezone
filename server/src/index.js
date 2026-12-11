@@ -20,7 +20,13 @@ const PORT = process.env.PORT || 5000;
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }));
+// CLIENT_URL can hold several addresses separated by commas
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 // Preserve raw callback bytes for Paymob HMAC verification before the JSON parser.
 app.use('/api/v1/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());

@@ -22,6 +22,7 @@ export default function Navbar() {
   const onProducts = location.pathname === '/products';
   const term = params.get('search') || '';
   const activeCategory = params.get('category') || '';
+  const isStaff = user && (user.role === 'ADMIN' || user.role === 'STAFF');
 
   function handleChange(e) {
     const value = e.target.value;
@@ -59,6 +60,8 @@ export default function Navbar() {
           {!loading && (user ? (
             <>
               <span className="user-name">Hi, {user.fullName}</span>
+              <NavLink to="/orders">My orders</NavLink>
+              {isStaff && <NavLink to="/admin/orders">Admin</NavLink>}
               <button type="button" className="link-btn" onClick={logout}>Logout</button>
             </>
           ) : (
