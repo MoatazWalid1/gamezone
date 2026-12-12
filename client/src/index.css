@@ -373,3 +373,129 @@ a { color: inherit; text-decoration: none; }
 .status-delivered { background: #123d24; color: #5fd38d; }
 .status-cancelled, .status-expired { background: #3d1212; color: #ff6b6b; }
 .code-box { display: block; padding: 8px 12px; border-radius: 8px; background: #12151c; word-break: break-all; }
+/* Center checkout link button inside cart summary */
+.cart-summary .btn {
+  text-align: center;
+}
+
+/* Keep category badge sized to its text */
+.badge-pill {
+  width: fit-content;
+}
+/* Fit product photos cleanly inside Home page boxes */
+.featured-cover,
+.small-icon,
+.release-cover {
+  overflow: hidden;
+  padding: 0;
+}
+
+.featured-cover img,
+.small-icon img,
+.release-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+/* Centered title text inside upcoming game gradient covers */
+.release-label {
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  padding: 12px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+/* Center the More button under the single product row */
+.browse-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* Blurred product photo background for category tiles */
+.tile-photo {
+  position: relative;
+  overflow: hidden;
+  background: #141422;
+}
+
+.tile-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(3px) brightness(0.42);
+  transform: scale(1.08);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.tile-photo:hover .tile-bg {
+  transform: scale(1.14);
+  filter: blur(2px) brightness(0.5);
+}
+
+.tile-content {
+  position: relative;
+  z-index: 1;
+}
+/* Smooth hover and press transitions for cards */
+.card,
+.small-card,
+.release,
+.tile {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card:hover,
+.small-card:hover,
+.release:hover,
+.tile:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px rgba(124, 92, 255, 0.18);
+}
+
+.card:active,
+.small-card:active,
+.release:active,
+.tile:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+/* Subtle zoom on product photos when hovering a card */
+.card-img img,
+.release-cover img,
+.small-icon img {
+  transition: transform 0.25s ease;
+}
+
+.card:hover .card-img img,
+.release:hover .release-cover img,
+.small-card:hover .small-icon img {
+  transform: scale(1.05);
+}
+
+/* Subtle lift and press feedback on buttons and filter chips */
+.btn,
+.chip-btn,
+.amount,
+.tab {
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover:not(:disabled),
+.chip-btn:hover,
+.amount:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active:not(:disabled),
+.chip-btn:active,
+.amount:active,
+.tab:active {
+  transform: scale(0.96);
+}

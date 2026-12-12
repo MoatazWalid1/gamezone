@@ -47,7 +47,7 @@ export default function Cart() {
 
               <strong className="cart-line">{(item.qty * item.priceEgp).toLocaleString()} EGP</strong>
 
-              <button type="button" className="cart-remove" aria-label={`Remove ${item.name}`} onClick={() => removeItem(item.key)}>✕</button>
+              <button type="button" className="cart-remove" aria-label={`Remove ${item.name}`} onClick={() => removeItem(item.key)}>&times;</button>
             </li>
           ))}
         </ul>

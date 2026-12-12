@@ -28,8 +28,13 @@ export default function Navbar() {
     const value = e.target.value;
     const next = new URLSearchParams(onProducts ? params : '');
 
-    if (value.trim()) next.set('search', value);
-    else next.delete('search');
+    if (value.trim()) {
+      next.set('search', value);
+      // Clear category filter so search checks all products
+      next.delete('category');
+    } else {
+      next.delete('search');
+    }
 
     if (onProducts || value.trim()) {
       navigate(
