@@ -2,8 +2,8 @@ export const heroSlides = [
   {
     id: 1, tab: 'GTA VI', status: 'OUT NOW', title: 'GTA VI',
     sub: 'The biggest game of the generation. Get it today.',
-    platforms: ['PS5', 'Xbox'], priceEgp: 3999,
-    cta: 'Get it now', link: '/products/grand-theft-auto-vi',
+    platforms: ['PS5', 'Xbox'], priceEgp: 2900,
+    cta: 'Get it now', link: '/products/grand-theft-auto-6',
     image: '/hero/gta6.jpg',
   },
   {
